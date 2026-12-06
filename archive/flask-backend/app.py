@@ -7,8 +7,8 @@ import json
 
 app = Flask(__name__, static_url_path='/static', static_folder='static')
 
-app.secret_key = '7421'
-api_key = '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'
+app.secret_key = os.environ.get('FLASK_SECRET_KEY') or os.urandom(32)
+api_key = os.environ.get('OPENAI_API_KEY', '')
 
 openai.api_key = api_key
 
@@ -158,27 +158,27 @@ def index():
             # Check if the audio file is uploaded
             if 'audio_file' not in request.files:
                 flash("Please upload an audio file", "error")
-                return redirect(request.url)
+                return redirect(url_for('index'))
 
             audio_file = request.files['audio_file']
 
             # Check if the file is empty
             if audio_file.filename == '':
                 flash("No selected file", "error")
-                return redirect(request.url)
+                return redirect(url_for('index'))
 
             # Check if the file is an audio file with a supported format
             allowed_formats = {'m4a', 'mp3', 'webm', 'mp4', 'mpga', 'wav', 'mpeg', 'ogg', 'oga', 'flac'}
             if audio_file.filename.split('.')[-1].lower() not in allowed_formats:
                 flash("Invalid file format. Supported formats: {}".format(', '.join(allowed_formats)), "error")
-                return redirect(request.url)
+                return redirect(url_for('index'))
 
             # Transcribe the audio
             try:
                 transcription_text = transcribe_audio(audio_file)
             except openai.error.OpenAIError:
                 flash("Error during audio transcription. Please try again later.", "error")
-                return redirect(request.url)
+                return redirect(url_for('index'))
 
             # Extract meeting minutes
             minutes = meeting_minutes(transcription_text)
@@ -232,4 +232,4 @@ def download_file(filename):
     return send_from_directory('.', filename, as_attachment=True)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=False)
