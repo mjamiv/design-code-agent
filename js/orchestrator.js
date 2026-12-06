@@ -1389,12 +1389,8 @@ function handleMemoryDebugToggle(e) {
 // ============================================
 
 function loadApiKey() {
-    const savedKey = localStorage.getItem('northstar.LM_api_key');
-    if (savedKey) {
-        state.apiKey = savedKey;
-        elements.apiKeyInput.value = savedKey;
-        collapseApiKeySection();
-    }
+    // Never persist API keys in browser storage. Remove values saved by older releases.
+    localStorage.removeItem('northstar.LM_api_key');
 }
 
 function saveApiKey() {
@@ -1404,18 +1400,11 @@ function saveApiKey() {
         return;
     }
 
-    try {
-        state.apiKey = key;
-        localStorage.setItem('northstar.LM_api_key', key);
-        showTemporaryMessage(elements.saveKeyBtn, 'Saved!', 'Save');
-        // Collapse after showing saved message
-        setTimeout(() => {
-            collapseApiKeySection();
-        }, 1000);
-    } catch (error) {
-        console.warn('[Settings] Failed to save API key:', error.message);
-        showError('Failed to save API key. Check browser storage permissions and try again.');
-    }
+    state.apiKey = key;
+    showTemporaryMessage(elements.saveKeyBtn, 'Active for this tab', 'Use for this tab');
+    setTimeout(() => {
+        collapseApiKeySection();
+    }, 1000);
 }
 
 function collapseApiKeySection() {
@@ -4297,19 +4286,21 @@ function addThinkingStep(id, step, type = 'info', details = {}) {
                 'cache': '💾'
             };
             
-            // Add depth badge for recursive calls
-            let depthBadge = '';
+            const appendTextSpan = (className, text) => {
+                const span = document.createElement('span');
+                span.className = className;
+                span.textContent = text;
+                stepEl.appendChild(span);
+            };
+
+            appendTextSpan('step-icon', icons[type] || icons.info);
             if (type === 'recurse' && depth > 0) {
-                depthBadge = `<span class="depth-badge">L${depth}</span>`;
+                appendTextSpan('depth-badge', `L${depth}`);
             }
-            
-            // Add timing badge if duration is provided
-            let timingBadge = '';
+            appendTextSpan('step-text', String(step));
             if (details.duration) {
-                timingBadge = `<span class="timing-badge">${details.duration}ms</span>`;
+                appendTextSpan('timing-badge', `${details.duration}ms`);
             }
-            
-            stepEl.innerHTML = `<span class="step-icon">${icons[type] || icons.info}</span>${depthBadge}<span class="step-text">${step}</span>${timingBadge}`;
             logDiv.appendChild(stepEl);
             
             // Auto-scroll

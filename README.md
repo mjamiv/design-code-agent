@@ -690,7 +690,7 @@ Enhanced metrics tracking in the Agent Orchestrator with detailed per-prompt log
 ## Getting Started
 
 1. Visit https://mjamiv.github.io/vox2txt/
-2. Enter your OpenAI API key (stored locally in your browser)
+2. Enter your OpenAI API key (kept in memory for this tab only)
 3. Upload an audio file, video, PDF, image, or paste text
 4. Click "Analyze Meeting"
 5. The Setup & Input section auto-collapses to focus on results
@@ -709,7 +709,7 @@ Enhanced metrics tracking in the Agent Orchestrator with detailed per-prompt log
 
 ## Privacy & Security
 
-- Your API key is stored locally in your browser's localStorage
+- Your API key is kept in memory for the current tab and is cleared on refresh
 - All API calls are made directly from your browser to OpenAI
 - No data is sent to any third-party servers
 - No server-side processing—everything runs client-side

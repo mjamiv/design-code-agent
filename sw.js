@@ -106,21 +106,20 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Skip API calls (always go to network)
-    if (event.request.url.includes('api.openai.com')) {
-        return;
-    }
-
-    // Skip external CDN resources
-    if (event.request.url.includes('cdn.') ||
-        event.request.url.includes('unpkg.com') ||
-        event.request.url.includes('googleapis.com') ||
-        event.request.url.includes('gstatic.com') ||
-        event.request.url.includes('pyodide')) {
-        return;
-    }
-
     const url = new URL(event.request.url);
+    const hostname = url.hostname.toLowerCase();
+    const isHostOrSubdomain = (domain) => hostname === domain || hostname.endsWith(`.${domain}`);
+
+    // API and CDN requests must never be cached. Match parsed hostnames rather
+    // than URL substrings, which can be spoofed by an attacker-controlled host.
+    if (hostname === 'api.openai.com') {
+        return;
+    }
+
+    const externalHosts = ['unpkg.com', 'googleapis.com', 'gstatic.com', 'pyodide.org'];
+    if (hostname.startsWith('cdn.') || externalHosts.some(isHostOrSubdomain)) {
+        return;
+    }
     const isCoreFile = CORE_FILES.some(file => 
         url.pathname.endsWith(file.replace('./', '/')) || 
         url.pathname === '/' ||
